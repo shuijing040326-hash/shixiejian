@@ -1,0 +1,49 @@
+{
+  "llm": {
+    "base_url": "https://api.example.com/v1",
+    "api_key_env": "OPENAI_API_KEY",
+    "model_voice": "strong-model",
+    "model_parse": "strong-model",
+    "model_turn": "small-model",
+    "model_judge": "small-model",
+    "timeout": 60,
+    "max_retries": 3
+  },
+  "voice": {
+    "min_examples": 3,
+    "min_anti_voice": 2,
+    "sample_lines": 3,
+    "max_calibration_rounds": 3,
+    "line_max": 50,
+    "narration_max": 100,
+    "narration_per_dialogue": 0.5
+  },
+  "rules": {
+    "max_turns": 8,
+    "judge_every": 2,
+    "max_repeat": 2,
+    "focus_max_repeat": 4,
+    "threshold": 0.6,
+    "max_rollback": 3,
+    "max_interventions": 2,
+    "takes_per_beat": 3
+  },
+  "budget": {
+    "max_calls_per_chapter": 200,
+    "max_cost_per_chapter": 3.0,
+    "max_calls_per_stage": 60,
+    "max_cost_per_stage": 1.0
+  },
+  "paths": {
+    "db": "data/app.db",
+    "exports": "data/exports",
+    "backups": "data/backups",
+    "prompts": "prompts",
+    "failed": "data/failed"
+  },
+  "cost": {
+    "price_in": 0.0,
+    "price_cached": 0.0,
+    "price_out": 0.0
+  }
+}

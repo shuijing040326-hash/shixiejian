@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>试写间 · 设置（Mockup）</title>
+<style>
+  :root {
+    --bg: #f5f5f3;
+    --panel: #ffffff;
+    --panel-2: #fafaf8;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --line-strong: #d1d5db;
+    --accent: #2f6f5e;
+    --accent-weak: #e8f2ee;
+    --accent-text: #1f5145;
+    --danger: #b42318;
+    --danger-weak: #fef3f2;
+    --warn: #8a5a00;
+    --warn-weak: #fff8e6;
+    --ok: #1a7f4b;
+    --ok-weak: #eaf7ef;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171a;
+      --panel: #1c2126;
+      --panel-2: #20262c;
+      --text: #e6e8eb;
+      --muted: #9aa4af;
+      --line: #2c343c;
+      --line-strong: #3a444e;
+      --accent: #63b39b;
+      --accent-weak: #1e3731;
+      --accent-text: #a7dccb;
+      --danger: #ff8a80;
+      --danger-weak: #3a1f1d;
+      --warn: #f0c36b;
+      --warn-weak: #362c17;
+      --ok: #6fd39a;
+      --ok-weak: #17301f;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 40px 20px 120px;
+  }
+  .shell { max-width: 920px; margin: 0 auto; }
+  header.page { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 11px; flex: 0 0 auto;
+    background: linear-gradient(135deg, var(--accent), #7fb7a6);
+    color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px;
+    letter-spacing: .5px;
+  }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .badge {
+    font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--muted); background: var(--panel);
+    white-space: nowrap;
+  }
+  .badge.green { color: var(--ok); background: var(--ok-weak); border-color: transparent; }
+
+  nav.tabs {
+    display: flex; gap: 4px; overflow-x: auto; margin-bottom: 20px;
+    border-bottom: 1px solid var(--line); padding-bottom: 0;
+  }
+  nav.tabs a {
+    color: var(--muted); text-decoration: none; padding: 9px 12px; font-size: 13px;
+    border-bottom: 2px solid transparent; white-space: nowrap; border-radius: 6px 6px 0 0;
+  }
+  nav.tabs a:hover { color: var(--text); background: var(--panel-2); }
+  nav.tabs a.active { color: var(--accent-text); border-bottom-color: var(--accent); font-weight: 600; }
+
+  section.card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden;
+    scroll-margin-top: 16px;
+  }
+  .card-head { padding: 18px 20px 0; }
+  .card-head h2 { font-size: 15px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+  .card-head p { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .card-body { padding: 16px 20px 20px; }
+  .divider { height: 1px; background: var(--line); margin: 18px 0; }
+
+  label.field { display: block; margin-bottom: 14px; }
+  label.field > span.lbl { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 5px; }
+  input[type="text"], input[type="password"], input[type="number"], select {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: 8px;
+    background: var(--panel-2); color: var(--text); font: inherit; font-size: 13px;
+    outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    background: var(--panel);
+  }
+  input:disabled { opacity: .6; }
+  .row { display: flex; gap: 10px; align-items: flex-end; }
+  .row > .grow { flex: 1 1 auto; min-width: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 640px) { .grid-3 { grid-template-columns: 1fr; } }
+
+  button {
+    font: inherit; font-size: 13px; cursor: pointer; border-radius: 8px;
+    border: 1px solid var(--line-strong); background: var(--panel); color: var(--text);
+    padding: 8px 13px; transition: background .15s, border-color .15s, opacity .15s;
+    white-space: nowrap;
+  }
+  button:hover { background: var(--panel-2); border-color: var(--muted); }
+  button:disabled { opacity: .55; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover { filter: brightness(1.06); background: var(--accent); }
+  button.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  button.ghost:hover { background: var(--panel-2); color: var(--text); }
+  button.small { padding: 6px 10px; font-size: 12px; }
+  button.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); }
+  button.danger:hover { background: var(--danger-weak); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip {
+    border: 1px solid var(--line-strong); background: var(--panel-2); border-radius: 999px;
+    padding: 6px 12px; font-size: 12.5px; cursor: pointer; user-select: none;
+  }
+  .chip[aria-pressed="true"] {
+    border-color: var(--accent); background: var(--accent-weak); color: var(--accent-text); font-weight: 600;
+  }
+  .chip small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+
+  .key-wrap { position: relative; }
+  .key-wrap input { padding-right: 74px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .key-actions { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: flex; gap: 2px; }
+  .key-actions button { padding: 4px 7px; font-size: 11.5px; border: none; background: transparent; color: var(--muted); }
+  .key-actions button:hover { color: var(--text); background: var(--panel-2); }
+
+  .callout {
+    display: flex; gap: 10px; padding: 10px 12px; border-radius: 9px; font-size: 12.5px;
+    background: var(--warn-weak); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 20%, transparent);
+  }
+  .callout.info { background: var(--accent-weak); color: var(--accent-text); border-color: transparent; }
+  .callout svg { flex: 0 0 auto; margin-top: 1px; }
+
+  .status {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px;
+    padding: 5px 10px; border-radius: 999px; background: var(--panel-2); color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .status.testing .dot { background: var(--warn); animation: pulse 1s infinite; }
+  .status.ok { color: var(--ok); background: var(--ok-weak); border-color: transparent; }
+  .status.ok .dot { background: var(--ok); }
+  .status.err { color: var(--danger); background: var(--danger-weak); border-color: transparent; }
+  .status.err .dot { background: var(--danger); }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .error-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 9px; background: var(--danger-weak);
+    color: var(--danger); font-size: 12.5px; display: none;
+  }
+  .error-box.show { display: block; }
+  .error-box b { display: block; margin-bottom: 2px; }
+
+  table.models { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  table.models th {
+    text-align: left; font-size: 11.5px; color: var(--muted); font-weight: 600;
+    letter-spacing: .3px; padding: 0 8px 8px; text-transform: uppercase;
+  }
+  table.models td { padding: 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+  table.models td.name { width: 34%; }
+  table.models td.name b { display: block; font-size: 13px; font-weight: 600; }
+  table.models td.name span { font-size: 11.5px; color: var(--muted); }
+  table.models td.act { width: 108px; text-align: right; }
+  table.models input { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  .row-status { font-size: 11.5px; color: var(--muted); margin-right: 6px; }
+  .row-status.ok { color: var(--ok); }
+  .row-status.err { color: var(--danger); }
+
+  .price-input { display: flex; align-items: center; gap: 8px; }
+  .price-input input { text-align: right; font-variant-numeric: tabular-nums; }
+  .price-input .unit { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+  .path-box {
+    display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 8px;
+    background: var(--panel-2); border: 1px dashed var(--line-strong);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+  .path-box .grow { flex: 1 1 auto; }
+
+  .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 9px; overflow: hidden; }
+  .seg button { border: none; border-radius: 0; background: var(--panel); padding: 8px 14px; }
+  .seg button + button { border-left: 1px solid var(--line-strong); }
+  .seg button[aria-pressed="true"] { background: var(--accent-weak); color: var(--accent-text); font-weight: 600; }
+
+  .kv { display: grid; grid-template-columns: 160px 1fr; gap: 10px 16px; font-size: 13px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+  @media (max-width: 560px) { .kv { grid-template-columns: 1fr; gap: 2px 0; } .kv dd { margin-bottom: 10px; } }
+
+  .savebar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+    backdrop-filter: blur(10px); border-top: 1px solid var(--line);
+    padding: 12px 20px;
+  }
+  .savebar .inner {
+    max-width: 920px; margin: 0 auto; display: flex; align-items: center;
+    justify-content: space-between; gap: 12px;
+  }
+  .savebar .state { color: var(--muted); font-size: 12.5px; }
+  .savebar .btns { display: flex; gap: 8px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 12px);
+    background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 999px;
+    font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    z-index: 30;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="page">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">试</div>
+      <div>
+        <h1>设置</h1>
+        <div class="sub">试写间 0.8 · 本地优先，正文与 key 都不离开这台机器</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge">Mockup · 无后端</span>
+      <span class="badge green">BYOK</span>
+      <span class="badge">无遥测</span>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="设置分区">
+    <a href="#provider" class="active">Provider</a>
+    <a href="#models">模型映射</a>
+    <a href="#data">数据</a>
+    <a href="#appearance">外观</a>
+    <a href="#advanced">高级</a>
+    <a href="#about">关于</a>
+  </nav>
+
+  <!-- ============================================================ Provider -->
+  <section class="card" id="provider">
+    <div class="card-head">
+      <h2>Provider</h2>
+      <p>选一个预设，或者用任意 OpenAI 兼容服务。应用不赚 token 差价，你直接付给模型商。</p>
+    </div>
+    <div class="card-body">
+      <div class="chips" role="group" aria-label="Provider 预设" id="presetChips"></div>
+
+      <label class="field">
+        <span class="lbl">Base URL</span>
+        <input type="text" id="baseUrl" value="https://api.deepseek.com/v1" spellcheck="false"
+               autocomplete="off" aria-describedby="baseUrlHint">
+        <div class="hint" id="baseUrlHint">
+          一般以 <code>/v1</code> 结尾；自定义服务也要兼容 <code>POST /chat/completions</code>。
+          <a href="#" id="docsLink" target="_blank" rel="noopener">查看官方文档</a>
+        </div>
+      </label>
+
+      <label class="field">
+        <span class="lbl">API Key</span>
+        <div class="key-wrap">
+          <input type="password" id="apiKey" placeholder="sk-…" spellcheck="false"
+                 autocomplete="off" aria-describedby="keyHint">
+          <div class="key-actions">
+            <button type="button" id="pasteBtn" title="从剪贴板粘贴">粘贴</button>
+            <button type="button" id="toggleKey" title="显示/隐藏" aria-label="显示或隐藏 key">显示</button>
+          </div>
+        </div>
+        <div class="hint" id="keyHint">输入框默认掩码；保存后不回显完整 key，只显示末四位。</div>
+      </label>
+
+      <div class="callout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <div>当前为<strong>本地文件存储</strong>（<code>~/.shixiejian/secrets.json</code>，权限 0600）。
+          key 不进日志、不进 DB、不进导出包。</div>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <button type="button" class="primary" id="testBtn">测试连接</button>
+        <div class="status" id="testStatus" role="status" aria-live="polite">
+          <span class="dot"></span><span class="txt">尚未测试</span>
+        </div>
+        <div class="grow"></div>
+        <button type="button" class="ghost small" id="clearKey">清除已存 key</button>
+      </div>
+      <div class="error-box" id="testError" role="alert"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 模型映射 -->
+  <section class="card" id="models">
+    <div class="card-head">
+      <h2>模型映射</h2>
+      <p>不用研究哪个模型适合哪个任务。强模型做理解，便宜/快模型做生成与判定；每一行都能单独换。</p>
+    </div>
+    <div class="card-body">
+      <table class="models">
+        <thead>
+          <tr><th>任务</th><th>模型名</th><th style="text-align:right">连接</th></tr>
+        </thead>
+        <tbody id="modelRows"></tbody>
+      </table>
+      <div class="hint" style="margin-top:10px">
+        保存前会校验四个模型名都非空；未知模型不会在这里被拦截，靠「测试」发现。
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 价格 -->
+  <section class="card" id="price">
+    <div class="card-head">
+      <h2>价格覆盖</h2>
+      <p>默认按 provider 预设价估算；实际账单以 provider 为准。单位：元 / 百万 token。</p>
+    </div>
+    <div class="card-body">
+      <div class="grid-3">
+        <label class="field">
+          <span class="lbl">输入</span>
+          <div class="price-input"><input type="number" id="priceIn" min="0" step="0.1" value="2"><span class="unit">元 / M</span></div>
+        </label>
+        <label class="field">
+          <span class="lbl">缓存命中</span>
+          <div class="price-input"><input type="number" id="priceCached" min="0" step="0.1" value="0.5"><span class="unit">元 / M</span></div>
+        </label>
+        <label class="field">
+          <span class="lbl">输出</span>
+          <div class="price-input"><input type="number" id="priceOut" min="0" step="0.1" value="8"><span class="unit">元 / M</span></div>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 数据 -->
+  <section class="card" id="data">
+    <div class="card-head">
+      <h2>数据</h2>
+      <p>正文、voice profile、数据库、导出都在本地。换目录前请先备份。</p>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <span class="lbl" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px">数据目录</span>
+        <div class="path-box">
+          <span class="grow">/home/author/.shixiejian</span>
+          <button type="button" class="small" id="chooseDir">选择目录…</button>
+        </div>
+        <div class="hint">默认 <code>~/.shixiejian</code>；便携模式可用程序旁的 <code>./data</code>。</div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" id="exportAll">导出全部数据</button>
+        <button type="button" id="backupDb">备份数据库</button>
+        <button type="button" class="danger" id="deleteProjects">删除项目…</button>
+      </div>
+      <div class="hint" style="margin-top:10px">导出前会自动 redact 所有 key；导出包不含 <code>secrets.json</code>。</div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 外观 -->
+  <section class="card" id="appearance">
+    <div class="card-head">
+      <h2>外观</h2>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <span class="lbl" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px">主题</span>
+        <div class="seg" id="themeSeg" role="group" aria-label="主题">
+          <button type="button" data-theme="system" aria-pressed="true">跟随系统</button>
+          <button type="button" data-theme="light" aria-pressed="false">浅色</button>
+          <button type="button" data-theme="dark" aria-pressed="false">深色</button>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:6px">
+        <label class="field">
+          <span class="lbl">语言</span>
+          <select id="language">
+            <option value="zh-CN" selected>简体中文</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="lbl">正文字号</span>
+          <select id="fontSize">
+            <option>小</option><option selected>中</option><option>大</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ 高级 -->
+  <section class="card" id="advanced">
+    <div class="card-head">
+      <h2>高级</h2>
+      <p>不确定就保持默认。这里改的是运行参数，不是模型能力。</p>
+    </div>
+    <div class="card-body">
+      <div class="grid-3">
+        <label class="field">
+          <span class="lbl">每场景最大轮数</span>
+          <input type="number" id="maxTurns" value="8" min="1" max="30">
+        </label>
+        <label class="field">
+          <span class="lbl">每章调用上限</span>
+          <input type="number" id="maxCalls" value="200" min="0">
+        </label>
+        <label class="field">
+          <span class="lbl">每章预算（元）</span>
+          <input type="number" id="maxCost" value="3.0" min="0" step="0.5">
+        </label>
+      </div>
+      <dl class="kv" style="margin-top:6px">
+        <dt>Prompt 版本</dt><dd><code>p0-v1 / p1-v1 / p2-v1 / p3-v1</code>（只读）</dd>
+        <dt>日志级别</dt><dd>
+          <select id="logLevel" style="max-width:200px">
+            <option>info</option><option>debug</option><option>warn</option><option>error</option>
+          </select>
+        </dd>
+        <dt>日志位置</dt><dd><code>~/.shixiejian/logs/run.log</code></dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============================================================ 关于 -->
+  <section class="card" id="about">
+    <div class="card-head">
+      <h2>关于</h2>
+    </div>
+    <div class="card-body">
+      <dl class="kv">
+        <dt>版本</dt><dd>0.8.0 · M8 应用外壳（mockup）</dd>
+        <dt>更新</dt><dd>手动检查，不强制安装 <button type="button" class="small" id="checkUpdate" style="margin-left:8px">检查更新</button></dd>
+        <dt>开源许可</dt><dd>见安装目录 <code>LICENSES.md</code></dd>
+        <dt>隐私</dt><dd>默认无遥测；崩溃日志只留在本地，导出需你手动操作。</dd>
+      </dl>
+    </div>
+  </section>
+
+</div>
+
+<div class="savebar">
+  <div class="inner">
+    <div class="state" id="saveState">有未保存的更改</div>
+    <div class="btns">
+      <button type="button" class="ghost" id="resetBtn">放弃更改</button>
+      <button type="button" class="primary" id="saveBtn">保存设置</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // 与 core/provider.py 的 PROVIDER_PRESETS 对齐；此处只用于 mockup 演示。
+  var PRESETS = {
+    openai:   { label: "OpenAI", base: "https://api.openai.com/v1", docs: "https://platform.openai.com/docs/api-reference",
+                models: { voice: "gpt-4o", parse: "gpt-4o", turn: "gpt-4o-mini", judge: "gpt-4o-mini" } },
+    deepseek: { label: "DeepSeek", base: "https://api.deepseek.com/v1", docs: "https://api-docs.deepseek.com/",
+                models: { voice: "deepseek-reasoner", parse: "deepseek-chat", turn: "deepseek-chat", judge: "deepseek-chat" } },
+    moonshot: { label: "Moonshot", base: "https://api.moonshot.cn/v1", docs: "https://platform.moonshot.cn/docs",
+                models: { voice: "moonshot-v1-32k", parse: "moonshot-v1-32k", turn: "moonshot-v1-8k", judge: "moonshot-v1-8k" } },
+    zhipu:    { label: "智谱 GLM", base: "https://open.bigmodel.cn/api/paas/v4", docs: "https://open.bigmodel.cn/dev/api",
+                models: { voice: "glm-4-plus", parse: "glm-4-plus", turn: "glm-4-flash", judge: "glm-4-flash" } },
+    qwen:     { label: "通义 Qwen", base: "https://dashscope.aliyuncs.com/compatible-mode/v1", docs: "https://help.aliyun.com/zh/model-studio/",
+                models: { voice: "qwen-max", parse: "qwen-max", turn: "qwen-turbo", judge: "qwen-turbo" } },
+    ollama:   { label: "Ollama（本地）", base: "http://127.0.0.1:11434/v1", docs: "https://ollama.com/",
+                models: { voice: "qwen2.5:14b", parse: "qwen2.5:14b", turn: "qwen2.5:7b", judge: "qwen2.5:7b" } },
+    custom:   { label: "自定义", base: "", docs: "",
+                models: { voice: "", parse: "", turn: "", judge: "" } }
+  };
+  var ROWS = [
+    { key: "voice", name: "Voice 提取", note: "P0 · 从你的正文学风格" },
+    { key: "parse", name: "章纲解析", note: "P1 · 拆成 beat" },
+    { key: "turn",  name: "单轮生成", note: "P2 · 场景骨架" },
+    { key: "judge", name: "判定", note: "P3 · 采用/回滚" }
+  ];
+  var state = { provider: "deepseek", models: {}, theme: "system", dirty: false, savedKey: "sk-demo-0000" };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function toast(msg) {
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function markDirty() {
+    if (state.dirty) return;
+    state.dirty = true;
+    $("saveState").textContent = "有未保存的更改";
+  }
+
+  function clearTest() {
+    var s = $("testStatus");
+    s.className = "status";
+    s.querySelector(".txt").textContent = "尚未测试";
+    $("testError").classList.remove("show");
+    $("testError").textContent = "";
+  }
+
+  function renderChips() {
+    var box = $("presetChips");
+    box.innerHTML = "";
+    Object.keys(PRESETS).forEach(function (id) {
+      var preset = PRESETS[id];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.dataset.id = id;
+      btn.setAttribute("aria-pressed", String(id === state.provider));
+      btn.innerHTML = preset.label + (id === "ollama" ? "<small>无需 key</small>" : "");
+      btn.addEventListener("click", function () { selectProvider(id); });
+      box.appendChild(btn);
+    });
+  }
+
+  function selectProvider(id) {
+    state.provider = id;
+    var preset = PRESETS[id];
+    $("baseUrl").value = preset.base;
+    $("docsLink").href = preset.docs || "#";
+    Object.keys(preset.models).forEach(function (slot) {
+      state.models[slot] = preset.models[slot];
+    });
+    renderChips();
+    renderModels();
+    clearTest();
+    markDirty();
+  }
+
+  function renderModels() {
+    var tbody = $("modelRows");
+    tbody.innerHTML = "";
+    ROWS.forEach(function (row) {
+      var tr = document.createElement("tr");
+
+      var tdName = document.createElement("td");
+      tdName.className = "name";
+      var b = document.createElement("b");
+      b.textContent = row.name;
+      var span = document.createElement("span");
+      span.textContent = row.note;
+      tdName.appendChild(b);
+      tdName.appendChild(span);
+
+      var tdInput = document.createElement("td");
+      var input = document.createElement("input");
+      input.type = "text";
+      input.value = state.models[row.key] || "";
+      input.placeholder = "模型名";
+      input.spellcheck = false;
+      input.setAttribute("aria-label", row.name + " 模型名");
+      input.addEventListener("input", function () {
+        state.models[row.key] = input.value;
+        markDirty();
+        clearTest();
+      });
+      tdInput.appendChild(input);
+
+      var tdAct = document.createElement("td");
+      tdAct.className = "act";
+      var st = document.createElement("span");
+      st.className = "row-status";
+      st.id = "rowStatus-" + row.key;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "small";
+      btn.textContent = "测试";
+      btn.addEventListener("click", function () { testModel(row.key, st, btn); });
+      tdAct.appendChild(st);
+      tdAct.appendChild(btn);
+
+      tr.appendChild(tdName);
+      tr.appendChild(tdInput);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function setStatus(el, cls, text) {
+    el.className = "status " + cls;
+    el.querySelector(".txt").textContent = text;
+  }
+
+  // mock：不发任何网络请求；key 以 "bad" 开头时演示失败态。
+  function fakeTest(model, done) {
+    setTimeout(function () {
+      var bad = ($("apiKey").value || "").trim().indexOf("bad") === 0;
+      if (!model) {
+        done(false, { code: "invalid_config", message: "模型名为空", action: "先填模型名，再点测试。" });
+        return;
+      }
+      if (bad) {
+        done(false, {
+          code: "invalid_key",
+          message: "API key 无效或已过期",
+          action: "打开 Settings 重新粘贴 key（注意别带空格/换行），保存后再点「测试连接」。"
+        });
+        return;
+      }
+      done(true, { latency: 180 + Math.floor(Math.random() * 260), model: model });
+    }, 650);
+  }
+
+  function showError(info) {
+    var box = $("testError");
+    box.innerHTML = "";
+    var b = document.createElement("b");
+    b.textContent = info.message;
+    var span = document.createElement("span");
+    span.textContent = info.action;
+    box.appendChild(b);
+    box.appendChild(span);
+    box.classList.add("show");
+    $("testStatus").className = "status err";
+    $("testStatus").querySelector(".txt").textContent = "连接失败";
+  }
+
+  $("testBtn").addEventListener("click", function () {
+    var btn = this;
+    var s = $("testStatus");
+    s.className = "status testing";
+    s.querySelector(".txt").textContent = "测试中…";
+    $("testError").classList.remove("show");
+    btn.disabled = true;
+    fakeTest(state.models.turn || state.models.voice, function (ok, payload) {
+      btn.disabled = false;
+      if (ok) {
+        s.className = "status ok";
+        s.querySelector(".txt").textContent = "连接正常 · " + payload.model + " · " + payload.latency + " ms";
+      } else {
+        showError(payload);
+      }
+    });
+  });
+
+  function testModel(slot, statusEl, btn) {
+    var model = state.models[slot];
+    statusEl.className = "row-status";
+    statusEl.textContent = "测试中…";
+    btn.disabled = true;
+    fakeTest(model, function (ok, payload) {
+      btn.disabled = false;
+      if (ok) {
+        statusEl.className = "row-status ok";
+        statusEl.textContent = payload.latency + " ms";
+      } else {
+        statusEl.className = "row-status err";
+        statusEl.textContent = payload.message;
+      }
+    });
+  }
+
+  // ---------------------------------------------------------- key 交互
+  $("toggleKey").addEventListener("click", function () {
+    var input = $("apiKey");
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    this.textContent = show ? "隐藏" : "显示";
+    this.setAttribute("aria-label", show ? "隐藏 key" : "显示 key");
+  });
+
+  $("pasteBtn").addEventListener("click", function () {
+    var input = $("apiKey");
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function (text) {
+        input.value = (text || "").trim();
+        markDirty();
+        toast("已从剪贴板粘贴（仍为掩码）");
+      }).catch(function () { toast("浏览器未授权剪贴板，请手动粘贴"); });
+    } else {
+      input.focus();
+      toast("请用 Ctrl/Cmd+V 粘贴");
+    }
+  });
+
+  $("clearKey").addEventListener("click", function () {
+    $("apiKey").value = "";
+    state.savedKey = "";
+    clearTest();
+    toast("已清除本机保存的 key");
+  });
+
+  // ---------------------------------------------------------- 保存栏
+  function collect() {
+    var models = {};
+    ROWS.forEach(function (row) { models[row.key] = (state.models[row.key] || "").trim(); });
+    var missing = ROWS.filter(function (row) { return !models[row.key]; }).map(function (r) { return r.name; });
+    if (missing.length) {
+      toast("这四个模型都要填：" + missing.join("、"));
+      return null;
+    }
+    if (!/^https?:\/\//i.test($("baseUrl").value.trim())) {
+      toast("Base URL 要以 http:// 或 https:// 开头");
+      return null;
+    }
+    return {
+      provider_id: state.provider,
+      base_url: $("baseUrl").value.trim().replace(/\/+$/, ""),
+      model_mapping: models,
+      price_overrides: {
+        price_in: Number($("priceIn").value) || 0,
+        price_cached: Number($("priceCached").value) || 0,
+        price_out: Number($("priceOut").value) || 0
+      },
+      theme: state.theme,
+      language: $("language").value
+    };
+  }
+
+  $("saveBtn").addEventListener("click", function () {
+    var payload = collect();
+    if (!payload) return;
+    var key = ($("apiKey").value || "").trim();
+    // mock：真实实现里 key 单独交给 SecretStore，绝不写进 app_settings.json
+    console.log("[mockup] 即将保存（不含 key）:", JSON.stringify(payload, null, 2));
+    if (key) state.savedKey = key;
+    state.dirty = false;
+    $("saveState").textContent = "已保存 · " + new Date().toLocaleTimeString("zh-CN", { hour12: false });
+    $("apiKey").value = "";
+    $("apiKey").placeholder = state.savedKey ? "已保存 ····" + state.savedKey.slice(-4) : "sk-…";
+    toast("设置已保存（mockup，未写盘）");
+  });
+
+  $("resetBtn").addEventListener("click", function () {
+    selectProvider(state.provider);
+    state.dirty = false;
+    $("saveState").textContent = "已放弃未保存的更改";
+    toast("已回到上次保存的状态");
+  });
+
+  // ---------------------------------------------------------- 其它控件
+  $("themeSeg").addEventListener("click", function (event) {
+    var btn = event.target.closest("button[data-theme]");
+    if (!btn) return;
+    state.theme = btn.dataset.theme;
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function (b) {
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    markDirty();
+  });
+
+  ["baseUrl", "priceIn", "priceCached", "priceOut", "language", "fontSize",
+   "maxTurns", "maxCalls", "maxCost", "logLevel", "apiKey"].forEach(function (id) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener("input", function () { markDirty(); });
+    el.addEventListener("change", function () { markDirty(); });
+  });
+
+  $("chooseDir").addEventListener("click", function () {
+    toast("mockup：原生目录选择器在桌面壳里接（v2 Tauri）");
+  });
+  $("exportAll").addEventListener("click", function () { toast("mockup：导出将自动 redact key"); });
+  $("backupDb").addEventListener("click", function () { toast("mockup：备份到 backups/app-YYYYMMDD.db"); });
+  $("deleteProjects").addEventListener("click", function () { toast("mockup：删除是不可逆操作，真实版本会二次确认"); });
+  $("checkUpdate").addEventListener("click", function () {
+    this.disabled = true;
+    var btn = this;
+    setTimeout(function () { btn.disabled = false; toast("已是最新版本 0.8.0（mockup）"); }, 800);
+  });
+
+  // 导航高亮
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("nav.tabs a"));
+  tabs.forEach(function (a) {
+    a.addEventListener("click", function () {
+      tabs.forEach(function (x) { x.classList.remove("active"); });
+      a.classList.add("active");
+    });
+  });
+
+  // 初始化
+  renderChips();
+  state.models = Object.assign({}, PRESETS[state.provider].models);
+  renderModels();
+  $("apiKey").placeholder = "已保存 ····" + state.savedKey.slice(-4);
+  $("saveState").textContent = "已保存";
+})();
+</script>
+</body>
+</html>

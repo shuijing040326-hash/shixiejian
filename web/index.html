@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>试写间 · 本地写作推演台</title>
+<style>
+  :root {
+    --bg:#f4f5f2; --panel:#fff; --panel-2:#fafaf7; --text:#1f2328; --muted:#6b7280;
+    --line:#e5e7eb; --line-strong:#d1d5db; --accent:#2f6f5e; --accent-weak:#e8f2ee;
+    --accent-text:#1f5145; --danger:#b42318; --danger-weak:#fef3f2; --ok:#1a7f4b;
+    --ok-weak:#eaf7ef; --warn:#8a5a00; --warn-weak:#fff8e6; --radius:12px;
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.04);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;padding:26px 18px 90px}
+  .shell{max-width:1080px;margin:0 auto}
+  header.page{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#7fb7a6);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+  h1{font-size:20px;margin:0}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .health{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--line-strong)}
+  .dot.ok{background:var(--ok)} .dot.bad{background:var(--danger)}
+  nav.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px}
+  nav.tabs button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--muted);padding:10px 13px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+  nav.tabs button:hover{color:var(--text);background:var(--panel-2)}
+  nav.tabs button.active{color:var(--accent-text);border-bottom-color:var(--accent);font-weight:600}
+  section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+  .card-head{padding:16px 18px 0}
+  .card-head h2{font-size:15px;margin:0 0 4px;display:flex;gap:8px;align-items:center}
+  .card-head p{margin:0;color:var(--muted);font-size:12.5px}
+  .card-body{padding:14px 18px 18px}
+  .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .row>.grow{flex:1 1 220px;min-width:0}
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media(max-width:760px){.grid-2,.grid-4{grid-template-columns:1fr}}
+  label.field{display:block;margin-bottom:12px}
+  label.field>span.lbl{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px}
+  .hint{color:var(--muted);font-size:12px;margin-top:4px}
+  input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel-2);color:var(--text);font:inherit;font-size:13px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,94,.15);background:var(--panel)}
+  textarea{resize:vertical;min-height:90px;line-height:1.5}
+  button{font:inherit;font-size:13px;cursor:pointer;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel);color:var(--text);padding:8px 13px}
+  button:hover{background:var(--panel-2)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{filter:brightness(.95)}
+  button.danger{color:var(--danger);border-color:#f0c7c3;background:var(--danger-weak)}
+  button.small{padding:5px 9px;font-size:12px}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--accent-weak);color:var(--accent-text);border:1px solid transparent}
+  .badge.muted{background:var(--panel-2);color:var(--muted);border-color:var(--line)}
+  .badge.warn{background:var(--warn-weak);color:var(--warn)}
+  .banner{display:none;background:var(--danger-weak);border:1px solid #f0c7c3;color:var(--danger);padding:10px 13px;border-radius:10px;margin-bottom:14px;font-size:13px;white-space:pre-wrap}
+  .banner.show{display:block}
+  .empty{color:var(--muted);font-size:13px;padding:10px 0}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel-2)}
+  .item.selectable{cursor:pointer}
+  .item.selectable:hover{border-color:var(--line-strong);background:var(--panel)}
+  .item.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-weak)}
+  .item-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:4px}
+  .item-title{font-weight:600;font-size:13.5px}
+  .meta{color:var(--muted);font-size:12px}
+  .kv{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;font-size:12.5px}
+  .kv .k{color:var(--muted)}
+  pre{background:#0f172a;color:#d7e3f4;border-radius:9px;padding:12px;overflow:auto;font-size:12px;line-height:1.45;max-height:420px;white-space:pre-wrap;word-break:break-word}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:11.5px;font-weight:600;background:var(--panel-2);position:sticky;top:0}
+  .line-used{width:28px;text-align:center}
+  .turn{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--panel-2)}
+  .turn.narrator{border-left:4px solid var(--accent);background:#fffdf4}
+  .turn-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .speaker{font-weight:700;color:var(--accent-text)}
+  .fieldline{font-size:12.5px;margin:2px 0}
+  .fieldline b{display:inline-block;min-width:58px;color:var(--muted);font-weight:500}
+  .sample{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--panel-2)}
+  .sample-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .polish-box{display:none;margin-top:8px}
+  .polish-box.show{display:block}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  @media(max-width:860px){.split{grid-template-columns:1fr}}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .section-title{font-size:13px;font-weight:700;margin:14px 0 8px}
+  .footer-note{color:var(--muted);font-size:11.5px;margin-top:8px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="page">
+    <div class="brand">
+      <div class="logo">试</div>
+      <div>
+        <h1>试写间</h1>
+        <div class="sub">本地写作推演台（数据不出本机）</div>
+      </div>
+    </div>
+    <div class="health"><span id="health-dot" class="dot"></span><span id="health-text">检查中…</span></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="projects" class="active">项目</button>
+    <button data-tab="voice">语感工坊</button>
+    <button data-tab="beats">场景</button>
+    <button data-tab="stage">舞台</button>
+    <button data-tab="takes">试演</button>
+    <button data-tab="detail">细节包</button>
+    <button data-tab="settings">设置</button>
+  </nav>
+
+  <div id="error-banner" class="banner"></div>
+
+  <!-- ============================== Projects ============================== -->
+  <section id="tab-projects" class="tab-panel">
+    <div class="split">
+      <div>
+        <section class="card">
+          <div class="card-head"><h2>项目</h2><p>先建项目，再加角色卡。语感 / 场景 / 试演都跟着当前项目走。</p></div>
+          <div class="card-body">
+            <div class="toolbar"><button id="projects-refresh" class="small">刷新</button><span id="current-project-label" class="meta">未选择项目</span></div>
+            <div id="projects-list" class="list"><div class="empty">加载中…</div></div>
+          </div>
+        </section>
+      </div>
+      <div>
+        <section class="card">
+          <div class="card-head"><h2>新建项目</h2><p>标题必填；类型可空。</p></div>
+          <div class="card-body">
+            <form id="create-project-form">
+              <label class="field"><span class="lbl">标题</span><input id="project-title" type="text" placeholder="例如：第 31 章 · 闻道城" required></label>
+              <label class="field"><span class="lbl">类型 / 题材</span><input id="project-genre" type="text" placeholder="例如：仙侠喜剧"></label>
+              <button class="primary" type="submit">创建项目</button>
+            </form>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>角色卡</h2><p>当前项目：<span id="char-project-label" class="meta">未选择</span></p></div>
+          <div class="card-body">
+            <div id="characters-list" class="list"><div class="empty">先选择项目</div></div>
+            <div class="section-title">加角色</div>
+            <form id="create-character-form">
+              <div class="grid-2">
+                <label class="field"><span class="lbl">名字</span><input id="char-name" type="text" required></label>
+                <label class="field"><span class="lbl">角色定位</span><input id="char-role" type="text" placeholder="主角 / 对手 / 工具人"></label>
+              </div>
+              <label class="field"><span class="lbl">人设</span><textarea id="char-persona" rows="2" placeholder="一句话人设"></textarea></label>
+              <label class="field"><span class="lbl">隐藏心事（只有本人知道）</span><textarea id="char-secret" rows="2" placeholder="例如：他其实早就知道真相，但不敢说"></textarea></label>
+              <div class="footer-note">写一件只有这个角色自己知道的事，比如隐瞒的身份、没说出口的打算。它只影响这个角色的态度和潜台词；如果要影响剧情，请到「场景」的「信息差」里登记。</div>
+              <button class="primary" type="submit">加入角色</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== Voice ============================== -->
+  <section id="tab-voice" class="tab-panel hidden">
+    <section class="card">
+      <div class="card-head"><h2>语感工坊</h2><p>粘贴 1–2 章正文 → 提取作者文风与角色口吻 → 校准 3 条样句 → 应用为启用档案。</p></div>
+      <div class="card-body">
+        <div class="toolbar"><span class="meta">当前项目：</span><strong id="voice-project-label">未选择</strong><button id="voice-refresh" class="small">刷新状态</button></div>
+        <div class="grid-2">
+          <label class="field"><span class="lbl">正文样本 1</span><textarea id="voice-text-1" rows="7" placeholder="粘贴第 1 章正文…"></textarea></label>
+          <label class="field"><span class="lbl">正文样本 2（可选）</span><textarea id="voice-text-2" rows="7" placeholder="粘贴第 2 章正文…"></textarea></label>
+        </div>
+        <label class="field"><span class="lbl">类型（可选，空则用项目类型）</span><input id="voice-genre" type="text"></label>
+        <button id="voice-extract" class="primary">提取语感档案</button>
+        <div class="footer-note">P0 只依据你给的正文；示例台词 / 作者例句必须是原文里的原句，否则后端会拒绝。</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>语感档案状态</h2><p id="voice-profile-status">尚未加载</p></div>
+      <div class="card-body" id="voice-profile-box"><div class="empty">提取后显示作者文风与角色口吻。</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>校准</h2><p>选一个角色 → 生成 3 条通用情境样句 → 采用 / 改写 / 不采用 → 应用。</p></div>
+      <div class="card-body">
+        <div class="row">
+          <label class="field grow"><span class="lbl">角色</span><select id="voice-character"><option value="">先提取语感档案</option></select></label>
+          <button id="voice-calibrate" class="primary">生成 3 条样句</button>
+          <button id="voice-apply" class="primary">应用为启用档案</button>
+        </div>
+        <div id="voice-samples"><div class="empty">还没有校准样句。</div></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================== Beats ============================== -->
+  <section id="tab-beats" class="tab-panel hidden">
+    <section class="card">
+      <div class="card-head"><h2>章纲 → 场景</h2><p>P1 解析是整批校验：任一个场景不合法都不会落库。重新解析会替换当前项目的场景。</p></div>
+      <div class="card-body">
+        <div class="toolbar"><span class="meta">当前项目：</span><strong id="beats-project-label">未选择</strong><button id="beats-refresh" class="small">刷新</button></div>
+        <label class="field"><span class="lbl">章纲</span><textarea id="outline-text" rows="8" placeholder="粘贴本章章纲…"></textarea></label>
+        <button id="parse-btn" class="primary">解析并替换场景</button>
+      </div>
+    </section>
+
+    <div class="split">
+      <section class="card">
+        <div class="card-head"><h2>场景列表</h2><p>点一个场景选择。</p></div>
+        <div class="card-body"><div id="beats-list" class="list"><div class="empty">还没有场景。</div></div></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>推演</h2><p>选场景 → 1–3 条试演；每条试演独立从同一知情状态起跑。</p></div>
+        <div class="card-body">
+          <div id="beat-detail"><div class="empty">先选一个场景。</div></div>
+          <div class="row" style="margin-top:12px">
+            <label class="field" style="width:130px"><span class="lbl">试演条数</span><select id="play-takes"><option>1</option><option selected>2</option><option>3</option></select></label>
+            <button id="play-btn" class="primary">开始试演</button>
+          </div>
+          <div id="play-result" class="footer-note"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============================== Stage ============================== -->
+  <section id="tab-stage" class="tab-panel hidden">
+    <section class="card">
+      <div class="card-head"><h2>舞台</h2><p>上帝视角：角色自行行动；角色视角：你附身一个人，其他人自动反应。</p></div>
+      <div class="card-body">
+        <div class="toolbar">
+          <span class="meta">当前项目：</span><select id="stage-project" style="width:220px"></select>
+          <label class="field" style="width:150px"><span class="lbl">视角</span>
+            <select id="stage-mode">
+              <option value="god">上帝视角</option>
+              <option value="character">角色视角 · 附身</option>
+            </select>
+          </label>
+          <label class="field" id="stage-possess-field" style="width:180px;display:none"><span class="lbl">附身角色</span>
+            <select id="stage-possess"></select>
+          </label>
+          <span id="stage-view-badge" class="badge">上帝视角 · 可看所有角色的内心</span>
+        </div>
+        <div class="row">
+          <label class="field grow"><span class="lbl">场景</span><select id="stage-beat"><option value="">先选择项目</option></select></label>
+          <label class="field" style="width:120px"><span class="lbl">开演轮数</span><input id="stage-turns" type="number" min="1" max="50" value="10"></label>
+          <button id="stage-start" class="primary">开演</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="stage-continue">继续 10 轮</button>
+          <span id="stage-director-tools" style="display:flex;gap:8px;flex:1">
+            <input id="stage-narrator" type="text" placeholder="注入旁白 / 时间推进，例如：天色彻底暗了下来" style="flex:1">
+            <button id="stage-inject">注入旁白/时间</button>
+          </span>
+          <button id="stage-stop">结束</button>
+        </div>
+        <div id="stage-act-wrap" class="row" style="display:none;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line,#ddd)">
+          <div style="width:100%;margin-bottom:6px" class="meta">轮到你（<strong id="stage-act-who">附身角色</strong>）演这一轮：</div>
+          <label class="field" style="width:150px"><span class="lbl">动作（≤30）</span><input id="stage-act-action" maxlength="30" placeholder="抬手拦住他"></label>
+          <label class="field" style="width:220px"><span class="lbl">台词（≤50）</span><input id="stage-act-line" maxlength="50" placeholder="你先别动。"></label>
+          <label class="field" style="width:220px"><span class="lbl">内心（≤100，仅你可见）</span><input id="stage-act-thought" maxlength="100" placeholder="他今天不太对劲。"></label>
+          <label class="field" style="width:220px"><span class="lbl">旁白（≤100）</span><input id="stage-act-narration" maxlength="100" placeholder="可留空"></label>
+          <label class="field" style="width:180px"><span class="lbl">潜台词（≤40）</span><input id="stage-act-subtext" maxlength="40" placeholder="压着情绪"></label>
+          <button id="stage-act-submit" class="primary" style="align-self:flex-end">演这一轮</button>
+          <button id="stage-act-skip" style="align-self:flex-end">跳过（沉默）</button>
+          <div id="stage-act-hint" class="footer-note" style="width:100%">至少填一项；不想开口就点「跳过（沉默）」，其他人会继续反应，再轮到你时这里会再次出现。</div>
+        </div>
+        <div id="stage-meta" class="footer-note">开演后，角色会自行行动；旁白/时间推进用高亮行显示。</div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>时间线</h2>
+        <div class="row" style="gap:10px;align-items:center">
+          <p id="stage-timeline-status">还没有开演。</p>
+          <button id="stage-next" class="small" style="display:none">下一场 →</button>
+        </div>
+      </div>
+      <div class="card-body"><div id="stage-timeline"><div class="empty">选一个场景，点「开演」。</div></div></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>本项目的舞台</h2><p>点一条载入时间线。</p></div>
+      <div class="card-body"><div id="stage-list" class="list"><div class="empty">开演后显示。</div></div></div>
+    </section>
+  </section>
+
+  <!-- ============================== Takes ============================== -->
+  <section id="tab-takes" class="tab-panel hidden">
+    <section class="card">
+      <div class="card-head"><h2>试演记录</h2><p>查看每一轮的说话人 / 动作 / 台词 / 内心 / 旁白 / 判定；勾选要留下的行。</p></div>
+      <div class="card-body">
+        <div class="toolbar">
+          <span class="meta">当前项目：</span><strong id="takes-project-label">未选择</strong>
+          <button id="takes-list-btn" class="small">加载本项目的试演</button>
+          <input id="take-id-input" type="number" min="1" placeholder="试演编号" style="width:120px">
+          <button id="take-load-btn" class="small">按编号加载</button>
+        </div>
+        <div id="take-list" class="list"><div class="empty">开始试演后会自动加载最新一条；也可以点「加载本项目的试演」。</div></div>
+        <div id="take-detail" style="margin-top:12px"></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================== Detail Pack ============================== -->
+  <section id="tab-detail" class="tab-panel hidden">
+    <section class="card">
+      <div class="card-head"><h2>细节包</h2><p>默认只导出已勾选的行；Markdown / JSON 都可下载。</p></div>
+      <div class="card-body">
+        <div class="toolbar">
+          <span class="meta">当前项目：</span><strong id="detail-project-label">未选择</strong>
+          <button id="lines-refresh" class="small">刷新细节行</button>
+          <select id="line-filter" style="width:150px">
+            <option value="">全部类型</option>
+            <option value="dialogue">对白</option><option value="action">动作</option>
+            <option value="narration">旁白</option><option value="thought">内心</option>
+            <option value="reaction">反应</option><option value="env">环境</option>
+          </select>
+        </div>
+        <div class="toolbar">
+          <button id="export-md" class="primary">导出 Markdown（已勾选）</button>
+          <button id="export-json">导出 JSON（已勾选）</button>
+          <button id="export-md-all" class="small">导出 Markdown（全部）</button>
+        </div>
+        <div style="max-height:520px;overflow:auto"><table>
+          <thead><tr><th class="line-used">采用</th><th>类型</th><th>说话人</th><th>文本</th><th>定位</th></tr></thead>
+          <tbody id="lines-body"><tr><td colspan="5" class="empty">还没有细节行。</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================== Settings ============================== -->
+  <section id="tab-settings" class="tab-panel hidden">
+    <section class="card">
+      <div class="card-head"><h2>模型服务商</h2><p>自带 API 密钥：密钥只存在本机，保存后不会回显。Ollama 不需要密钥。</p></div>
+      <div class="card-body">
+        <div class="grid-2">
+          <label class="field"><span class="lbl">预设</span><select id="settings-provider"></select></label>
+          <label class="field"><span class="lbl">接口地址（base_url）</span><input id="settings-base-url" type="text"></label>
+        </div>
+        <label class="field"><span class="lbl">API 密钥（留空 = 不修改）</span><input id="settings-api-key" type="password" autocomplete="off" placeholder="已保存的密钥不会回显"></label>
+        <div id="settings-key-status" class="meta"></div>
+        <div class="section-title">四个模型映射</div>
+        <div class="grid-4">
+          <label class="field"><span class="lbl">语感提取（P0）</span><input id="model-voice" type="text"></label>
+          <label class="field"><span class="lbl">章纲解析（P1）</span><input id="model-parse" type="text"></label>
+          <label class="field"><span class="lbl">单轮生成（P2）</span><input id="model-turn" type="text"></label>
+          <label class="field"><span class="lbl">判定（P3）</span><input id="model-judge" type="text"></label>
+        </div>
+        <div class="grid-2">
+          <label class="field"><span class="lbl">主题</span><select id="settings-theme"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+          <label class="field"><span class="lbl">语言</span><input id="settings-language" type="text" placeholder="zh-CN"></label>
+        </div>
+        <div class="toolbar">
+          <button id="provider-test" class="primary">测试连接</button>
+          <button id="settings-save" class="primary">保存设置</button>
+          <button id="settings-refresh" class="small">重新读取</button>
+        </div>
+        <div id="provider-test-result" class="footer-note"></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>数据</h2><p>所有数据都在本机；导出前请在「细节包」里勾选要用的行。</p></div>
+      <div class="card-body"><div class="kv">
+        <div class="k">数据库</div><div id="settings-db">—</div>
+        <div class="k">数据目录</div><div id="settings-data-dir">—</div>
+        <div class="k">密钥存储</div><div id="settings-key-storage">—</div>
+      </div></div>
+    </section>
+  </section>
+</div>
+
+<script>
+'use strict';
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+const state = {
+  projects: [],
+  projectId: null,
+  project: null,
+  characters: [],
+  beats: [],
+  beatId: null,
+  voice: null,
+  calibrationProfileId: null,
+  samples: [],
+  takeId: null,
+  take: null,
+  stage: null,
+  stageTakeId: null,
+  lines: [],
+  settings: null,
+  providers: [],
+};
+
+const TYPE_LABELS = { dialogue: '对白', action: '动作', narration: '旁白', thought: '内心', reaction: '反应', env: '环境' };
+const STATUS_LABELS = { queued: '排队中', running: '进行中', completed: '已完成', failed: '失败', budget_exceeded: '超出预算' };
+const VERDICT_LABELS = { pass: '通过', continue: '继续', over: '越界', stall: '停滞' };
+
+function esc(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function showError(message) {
+  const box = $('#error-banner');
+  if (!message) { box.classList.remove('show'); box.textContent = ''; return; }
+  box.textContent = String(message);
+  box.classList.add('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function clearError() { showError(''); }
+
+async function api(path, options = {}) {
+  const opts = Object.assign({ method: 'GET' }, options);
+  if (opts.body !== undefined) {
+    opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    opts.body = JSON.stringify(opts.body);
+  }
+  let response;
+  try {
+    response = await fetch(path, opts);
+  } catch (err) {
+    throw new Error('无法连接本地服务：' + err.message);
+  }
+  const text = await response.text();
+  let data = null;
+  if (text) {
+    try { data = JSON.parse(text); } catch (_) { data = { error: text }; }
+  }
+  if (!response.ok) {
+    const message = data && data.error ? data.error : ('HTTP ' + response.status);
+    const details = data && data.details ? '\n' + JSON.stringify(data.details, null, 2) : '';
+    throw new Error(message + details);
+  }
+  return data;
+}
+
+async function withBusy(button, fn) {
+  const old = button ? button.textContent : null;
+  if (button) { button.disabled = true; button.textContent = '处理中…'; }
+  clearError();
+  try {
+    return await fn();
+  } catch (err) {
+    showError(err && err.message ? err.message : String(err));
+    throw err;
+  } finally {
+    if (button) { button.disabled = false; button.textContent = old; }
+  }
+}
+
+function tab(name) {
+  $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  $$('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+  if (name === 'projects') loadProjects().catch(() => {});
+  if (name === 'voice') { renderVoice(); loadVoiceProfile().catch(() => {}); }
+  if (name === 'beats') { renderBeats(); }
+  if (name === 'stage') { renderStage(); loadStageList().catch(() => {}); }
+  if (name === 'takes') { renderTake(); }
+  if (name === 'detail') { loadLines().catch(() => {}); }
+  if (name === 'settings') { loadSettings().catch(() => {}); }
+}
+
+// ------------------------------------------------------------ health
+async function checkHealth() {
+  try {
+    const data = await api('/api/health');
+    $('#health-dot').className = 'dot ok';
+    $('#health-text').textContent = '本地服务 OK · ' + data.milestone;
+    $('#settings-db').textContent = data.db;
+    $('#settings-data-dir').textContent = data.data_dir;
+  } catch (err) {
+    $('#health-dot').className = 'dot bad';
+    $('#health-text').textContent = '服务异常';
+    showError(err.message);
+  }
+}
+
+// ------------------------------------------------------------ projects
+function projectOptions(selected) {
+  return state.projects.map((p) =>
+    `<option value="${p.id}" ${String(p.id) === String(selected) ? 'selected' : ''}>#${p.id} ${esc(p.title)}</option>`
+  ).join('');
+}
+
+async function loadProjects() {
+  const data = await api('/api/projects');
+  state.projects = data.projects || [];
+  $('#projects-list').innerHTML = state.projects.length
+    ? state.projects.map((p) => `
+        <div class="item selectable ${p.id === state.projectId ? 'active' : ''}" data-project="${p.id}">
+          <div class="item-head"><span class="item-title">#${p.id} ${esc(p.title)}</span>
+          <span class="badge muted">${esc(p.genre || '未填类型')}</span></div>
+          <div class="meta">active voice：${p.active_voice_profile_id ? '#' + p.active_voice_profile_id : '无'} · 创建于 ${esc(p.created_at || '')}</div>
+        </div>`).join('')
+    : '<div class="empty">还没有项目。右边新建一个。</div>';
+  $$('#projects-list [data-project]').forEach((el) => {
+    el.addEventListener('click', () => selectProject(Number(el.dataset.project)).catch(() => {}));
+  });
+  if (!state.projectId && state.projects.length) {
+    await selectProject(state.projects[0].id);
+  } else {
+    renderCurrentProjectLabels();
+  }
+}
+
+async function selectProject(id) {
+  const data = await api('/api/project/' + id);
+  state.projectId = Number(id);
+  state.project = data.project;
+  state.characters = data.characters || [];
+  state.beats = data.beats || [];
+  state.beatId = null;
+  renderCurrentProjectLabels();
+  renderCharacters();
+  renderBeats();
+  state.stage = null;
+  state.stageTakeId = null;
+  renderStage();
+  loadVoiceProfile().catch(() => {});
+  renderTake();
+  renderLines();
+  // 高亮项目卡
+  $$('#projects-list [data-project]').forEach((el) => el.classList.toggle('active', Number(el.dataset.project) === state.projectId));
+}
+
+function renderCurrentProjectLabels() {
+  const label = state.project ? `#${state.project.id} ${state.project.title}` : '未选择';
+  ['#current-project-label', '#char-project-label', '#voice-project-label', '#beats-project-label', '#takes-project-label', '#detail-project-label'].forEach((sel) => {
+    const el = $(sel); if (el) el.textContent = label;
+  });
+}
+
+function renderCharacters() {
+  $('#characters-list').innerHTML = state.characters.length
+    ? state.characters.map((c) => `
+      <div class="item">
+        <div class="item-head"><span class="item-title">${esc(c.name)}</span><span class="badge muted">${esc(c.role || '角色')}</span></div>
+        <div class="meta">${esc(c.persona || '无人设')}${c.secret ? ' · 已填隐藏心事' : ''}</div>
+      </div>`).join('')
+    : '<div class="empty">还没有角色卡。</div>';
+}
+
+async function createProject(event) {
+  event.preventDefault();
+  const title = $('#project-title').value.trim();
+  const genre = $('#project-genre').value.trim();
+  if (!title) return;
+  await withBusy(event.submitter, async () => {
+    const data = await api('/api/projects', { method: 'POST', body: { title, genre } });
+    $('#project-title').value = ''; $('#project-genre').value = '';
+    await loadProjects();
+    await selectProject(data.project.id);
+  });
+}
+
+async function createCharacter(event) {
+  event.preventDefault();
+  if (!state.projectId) { showError('先选择项目'); return; }
+  const body = {
+    name: $('#char-name').value.trim(),
+    role: $('#char-role').value.trim(),
+    persona: $('#char-persona').value.trim(),
+    secret: $('#char-secret').value.trim(),
+  };
+  if (!body.name) return;
+  await withBusy(event.submitter, async () => {
+    await api('/api/project/' + state.projectId + '/characters', { method: 'POST', body });
+    $('#char-name').value = ''; $('#char-role').value = ''; $('#char-persona').value = ''; $('#char-secret').value = '';
+    await selectProject(state.projectId);
+  });
+}
+
+// ------------------------------------------------------------ voice
+async function loadVoiceProfile() {
+  if (!state.projectId) return;
+  const data = await api('/api/voice/profile/' + state.projectId);
+  state.voice = data;
+  renderVoice();
+}
+
+function voiceStatusText() {
+  if (!state.voice) return '尚未加载';
+  const active = state.voice.active;
+  const draft = state.voice.draft;
+  const bits = [];
+  bits.push(active ? `active: #${active.id} v${active.version}` : 'active: 无');
+  bits.push(draft ? `draft: #${draft.id} v${draft.version} (${draft.status})` : 'draft: 无');
+  return bits.join(' · ');
+}
+
+function renderVoice() {
+  $('#voice-profile-status').textContent = voiceStatusText();
+  const box = $('#voice-profile-box');
+  const profile = (state.voice && (state.voice.draft || state.voice.active)) || null;
+  if (!profile) {
+    box.innerHTML = '<div class="empty">提取后显示 author / characters。</div>';
+    $('#voice-character').innerHTML = '<option value="">先提取 profile</option>';
+    state.calibrationProfileId = null;
+    state.samples = [];
+    renderSamples();
+    return;
+  }
+  state.calibrationProfileId = (state.voice.draft && state.voice.draft.id) || profile.id;
+  const p = profile.profile || {};
+  const author = p.author || {};
+  const chars = p.characters || {};
+  const charCards = Object.keys(chars).map((name) => {
+    const v = chars[name] || {};
+    return `<div class="item">
+      <div class="item-head"><span class="item-title">${esc(name)}</span><span class="badge muted">${esc(v.sentence_len || '')}</span></div>
+      <div class="kv">
+        <div class="k">自称</div><div>${esc((v.self_reference || []).join(' / '))}</div>
+        <div class="k">口头禅</div><div>${esc((v.verbal_tics || []).join(' / ') || '—')}</div>
+        <div class="k">不会说</div><div>${esc((v.anti_voice || []).join('；') || '—')}</div>
+        <div class="k">心声规则</div><div>${esc(v.thought_spoken_policy || '—')}</div>
+      </div>
+    </div>`;
+  }).join('');
+  box.innerHTML = `
+    <div class="kv" style="margin-bottom:12px">
+      <div class="k">版本</div><div>#${profile.id} · v${profile.version} · ${esc(profile.status)}</div>
+      <div class="k">作者风格</div><div>${esc(author.style_summary || '—')}</div>
+      <div class="k">句长</div><div>${esc(author.sentence_len || '—')} · 旁白密度 ${esc(author.narration_density || '—')}</div>
+    </div>
+    <div class="list">${charCards || '<div class="empty">profile 里没有角色。</div>'}</div>`;
+  const names = Object.keys(chars);
+  $('#voice-character').innerHTML = names.length
+    ? names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('')
+    : '<option value="">profile 里没有角色</option>';
+  const calibration = (profile.calibration && profile.calibration.samples) || [];
+  state.samples = calibration.slice();
+  renderSamples();
+}
+
+function renderSamples() {
+  const box = $('#voice-samples');
+  if (!state.samples.length) {
+    box.innerHTML = '<div class="empty">还没有校准样句。</div>';
+    return;
+  }
+  box.innerHTML = state.samples.map((sample) => {
+    const out = sample.output || {};
+    const rating = sample.rating || '';
+    return `<div class="sample" data-sample="${esc(sample.id)}">
+      <div class="item-head"><span class="item-title">${esc(sample.id)} · ${esc(sample.character || '')}</span>
+        <span class="badge ${rating ? '' : 'muted'}">${esc(rating || '未评')}</span></div>
+      <div class="meta" style="margin-bottom:6px">情境：${esc(sample.situation || '')}</div>
+      ${out.line ? `<div class="fieldline"><b>台词</b>${esc(out.line)}</div>` : ''}
+      ${out.action ? `<div class="fieldline"><b>动作</b>${esc(out.action)}</div>` : ''}
+      ${out.narration ? `<div class="fieldline"><b>旁白</b>${esc(out.narration)}</div>` : ''}
+      ${out.thought ? `<div class="fieldline"><b>内心</b>${esc(out.thought)}</div>` : ''}
+      <div class="sample-actions">
+        <button class="small" data-rate="use" data-sample="${esc(sample.id)}">采用</button>
+        <button class="small" data-rate="polish" data-sample="${esc(sample.id)}">改写</button>
+        <button class="small" data-rate="reject" data-sample="${esc(sample.id)}">不采用</button>
+      </div>
+      <div class="polish-box" id="polish-${esc(sample.id)}">
+        <textarea rows="2" placeholder="改成你会用的说法（选择「改写」时必填）">${esc(sample.edited_text || '')}</textarea>
+      </div>
+    </div>`;
+  }).join('');
+  $$('#voice-samples [data-rate]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sampleId = btn.dataset.sample;
+      const rating = btn.dataset.rate;
+      if (rating === 'polish') {
+        const box = document.getElementById('polish-' + sampleId);
+        if (box) box.classList.toggle('show');
+        return;
+      }
+      rateSample(sampleId, rating, '').catch(() => {});
+    });
+  });
+  $$('#voice-samples .polish-box textarea').forEach((ta) => {
+    ta.addEventListener('change', () => {
+      const sampleId = ta.closest('.sample').dataset.sample;
+      rateSample(sampleId, 'polish', ta.value).catch(() => {});
+    });
+  });
+}
+
+async function extractVoice(event) {
+  if (!state.projectId) { showError('先选择项目'); return; }
+  const texts = [$('#voice-text-1').value.trim(), $('#voice-text-2').value.trim()].filter(Boolean);
+  if (!texts.length) { showError('至少粘贴 1 章正文'); return; }
+  await withBusy(event.currentTarget, async () => {
+    const data = await api('/api/voice/extract', { method: 'POST', body: {
+      project_id: state.projectId,
+      chapter_texts: texts,
+      genre: $('#voice-genre').value.trim() || undefined,
+    }});
+    state.voice = { active: null, draft: data.profile, profiles: [data.profile] };
+    renderVoice();
+    await selectProject(state.projectId);
+  });
+}
+
+async function calibrateVoice() {
+  if (!state.projectId) { showError('先选择项目'); return; }
+  const character = $('#voice-character').value;
+  if (!character) { showError('先选角色'); return; }
+  await withBusy($('#voice-calibrate'), async () => {
+    const data = await api('/api/voice/calibrate', { method: 'POST', body: {
+      project_id: state.projectId,
+      character,
+      profile_id: state.calibrationProfileId || undefined,
+    }});
+    state.calibrationProfileId = data.profile_id;
+    state.samples = data.samples || [];
+    renderSamples();
+    await loadVoiceProfile();
+  });
+}
+
+async function rateSample(sampleId, rating, editedText) {
+  if (!state.calibrationProfileId) { showError('没有可评级的 profile'); return; }
+  const body = { profile_id: state.calibrationProfileId, sample_id: sampleId, rating };
+  if (rating === 'polish') {
+    if (!editedText || !editedText.trim()) { showError('polish 需要填改写后的文本'); return; }
+    body.edited_text = editedText.trim();
+  }
+  await withBusy(null, async () => {
+    const data = await api('/api/voice/rate', { method: 'POST', body });
+    const idx = state.samples.findIndex((s) => s.id === sampleId);
+    if (idx >= 0) state.samples[idx] = data.sample;
+    renderSamples();
+  });
+}
+
+async function applyVoice() {
+  if (!state.calibrationProfileId) { showError('先提取 profile 并校准'); return; }
+  await withBusy($('#voice-apply'), async () => {
+    const data = await api('/api/voice/apply', { method: 'POST', body: { profile_id: state.calibrationProfileId }});
+    await loadVoiceProfile();
+    await selectProject(state.projectId);
+    $('#voice-profile-status').textContent += ` · 已 apply #${data.profile.id}`;
+  });
+}
+
+// ------------------------------------------------------------ beats
+function renderBeats() {
+  const list = $('#beats-list');
+  if (!state.beats.length) {
+    list.innerHTML = '<div class="empty">还没有场景。粘贴章纲解析。</div>';
+    $('#beat-detail').innerHTML = '<div class="empty">先选一个场景。</div>';
+    return;
+  }
+  list.innerHTML = state.beats.map((b) => `
+    <div class="item selectable ${b.id === state.beatId ? 'active' : ''}" data-beat="${b.id}">
+      <div class="item-head"><span class="item-title">场景 ${b.seq} · ${esc(b.focus || '无压场角色')}</span>
+        <span class="badge muted">${esc(b.tone || '')}</span></div>
+      <div class="meta">${esc((b.scene && b.scene.summary) || '')}</div>
+      <div class="meta">必须发生：${esc(((b.hard || [])[0] || {}).goal || '—')} · 信息差：${(b.info_gap || []).length}</div>
+    </div>`).join('');
+  $$('#beats-list [data-beat]').forEach((el) => {
+    el.addEventListener('click', () => { state.beatId = Number(el.dataset.beat); renderBeats(); });
+  });
+  const beat = state.beats.find((b) => b.id === state.beatId);
+  $('#beat-detail').innerHTML = beat ? `
+    <div class="kv">
+      <div class="k">序号 / 压场角色</div><div>${beat.seq} / ${esc(beat.focus)}</div>
+      <div class="k">基调</div><div>${esc(beat.tone)}</div>
+      <div class="k">在场</div><div>${esc((beat.present || []).map((x) => x.name + '：' + x.goal).join('；'))}</div>
+      <div class="k">沉默角色</div><div>${esc((beat.silent || []).join(' / ') || '—')}</div>
+      <div class="k">必须发生</div><div>${esc(JSON.stringify(beat.hard || []))}</div>
+      <div class="k">信息差</div><div>${esc(JSON.stringify(beat.info_gap || []))}</div>
+    </div>` : '<div class="empty">点左边一个场景。</div>';
+}
+
+async function parseBeats() {
+  if (!state.projectId) { showError('先选择项目'); return; }
+  const outline = $('#outline-text').value.trim();
+  if (!outline) { showError('章纲不能为空'); return; }
+  await withBusy($('#parse-btn'), async () => {
+    const data = await api('/api/parse', { method: 'POST', body: { project_id: state.projectId, outline }});
+    await selectProject(state.projectId);
+    state.beatId = data.beats && data.beats.length ? data.beats[0].id : null;
+    renderBeats();
+  });
+}
+
+async function playBeat() {
+  if (!state.beatId) { showError('先选一个场景'); return; }
+  const takes = Number($('#play-takes').value || 1);
+  await withBusy($('#play-btn'), async () => {
+    const summary = await api('/api/play', { method: 'POST', body: { beat_id: state.beatId, takes }});
+    const lines = (summary.takes || []).map((t) =>
+      `试演 ${t.take_index}：编号 ${t.id} ${STATUS_LABELS[t.status] || t.status} · ${t.turns.length} 轮` + (t.error ? ' · ' + t.error : '')
+    );
+    $('#play-result').textContent = lines.join('\n');
+    const first = (summary.takes || [])[0];
+    if (first && first.id) {
+      state.takeId = first.id;
+      await loadTake(first.id);
+      $('#take-id-input').value = first.id;
+    }
+  });
+}
+
+// ------------------------------------------------------------ stage
+function fmtCny(value) {
+  const n = Number(value || 0);
+  if (!Number.isFinite(n)) return '0';
+  if (n > 0 && n < 0.01) return n.toFixed(4);
+  return n.toFixed(2);
+}
+
+function stageBudgetText(stage) {
+  const b = stage && stage.budget;
+  if (!b) return '';
+  if (!b.prices_configured) {
+    return `调用 ${b.calls_run}/${b.max_calls} · 未配置单价`;
+  }
+  return `调用 ${b.calls_run}/${b.max_calls} · 约 ¥${fmtCny(b.cost_cny)} / 上限 ¥${fmtCny(b.max_cost)}`;
+}
+
+function renderStage() {
+  const projectSelect = $('#stage-project');
+  if (!projectSelect) return;
+  projectSelect.innerHTML = state.projects.length
+    ? state.projects.map((p) => `<option value="${p.id}">#${p.id} ${esc(p.title)}</option>`).join('')
+    : '<option value="">还没有项目</option>';
+  if (state.projectId) projectSelect.value = String(state.projectId);
+
+  const beatSelect = $('#stage-beat');
+  const selectedBeat = state.stage && state.stage.beat_id
+    ? state.stage.beat_id
+    : (state.beatId || '');
+  beatSelect.innerHTML = state.beats.length
+    ? state.beats.map((b) => `<option value="${b.id}">场景 ${b.seq} · ${esc(b.focus || '无压场角色')} · ${esc((b.scene && b.scene.summary) || '')}</option>`).join('')
+    : '<option value="">还没有场景</option>';
+  if (selectedBeat) beatSelect.value = String(selectedBeat);
+
+  renderStagePossess();
+
+  const chosenMode = $('#stage-mode').value;
+  const characterMode = chosenMode === 'character';
+  $('#stage-possess-field').style.display = characterMode ? '' : 'none';
+  $('#stage-view-badge').textContent = characterMode
+    ? '角色视角 · 只看到附身角色知道的事'
+    : '上帝视角 · 可看所有角色的内心';
+  $('#stage-director-tools').style.display = characterMode ? 'none' : 'flex';
+
+  const stage = state.stage;
+  const running = stage && stage.status === 'running';
+  $('#stage-continue').disabled = !running;
+  $('#stage-inject').disabled = !running || characterMode;
+  $('#stage-stop').disabled = !running;
+  const stageIsCharacter = !!(stage && stage.mode === 'character');
+  const waiting = !!(stageIsCharacter && stage.waiting_for_user && running);
+  $('#stage-act-wrap').style.display = waiting ? 'flex' : 'none';
+  if (waiting) {
+    $('#stage-act-who').textContent = stage.possess_name || '附身角色';
+  }
+  const completed = !!(stage && stage.status === 'completed');
+  $('#stage-next').style.display = completed ? '' : 'none';
+
+  if (!stage) {
+    $('#stage-timeline-status').textContent = '还没有开演。';
+    $('#stage-meta').textContent = characterMode
+      ? '角色视角：开演后会先跑到你附身的角色，然后等你输入。'
+      : '开演后，角色会自行行动；旁白/时间推进用高亮行显示。';
+    $('#stage-timeline').innerHTML = '<div class="empty">选一个场景，点「开演」。</div>';
+    return;
+  }
+
+  const viewLabel = stageIsCharacter
+    ? `角色视角 · 附身 ${stage.possess_name || '—'}`
+    : '上帝视角';
+  const chainIndex = Number(stage.chain_index || 1);
+  const chainId = Number(stage.chain_id || (stage.take && stage.take.id) || 0);
+  const chainText = `第 ${chainIndex} 场 · 链 #${chainId}`;
+  const budgetText = stageBudgetText(stage);
+  const budgetHint = stage.status === 'budget_exceeded'
+    ? ' · 预算用尽：继续会被拒绝，请开新 session 或调高上限'
+    : '';
+  $('#stage-meta').textContent = `舞台 #${stage.take.id} · ${chainText} · ${viewLabel} · ${STATUS_LABELS[stage.status] || stage.status} · 共 ${stage.turns_run} 轮`
+    + (budgetText ? ` · ${budgetText}` : '')
+    + budgetHint
+    + (stageIsCharacter && stage.waiting_for_user ? ' · 轮到你' : '');
+  $('#stage-timeline-status').textContent =
+    `场景 ${stage.beat_seq} · ${chainText} · ${viewLabel} · ${STATUS_LABELS[stage.status] || stage.status} · ${stage.turns_run} 轮`
+    + (budgetText ? ` · ${budgetText}` : '')
+    + (stage.judge && stage.judge.status ? ` · 判定：${VERDICT_LABELS[stage.judge.status] || stage.judge.status}` : '');
+
+  const turns = stage.turns || [];
+  $('#stage-timeline').innerHTML = turns.length ? turns.map((turn) => {
+    const narrator = turn.is_narration || !turn.speaker;
+    const isYou = stageIsCharacter && turn.speaker && turn.speaker === stage.possess_name;
+    const isSkip = !!turn.is_skip;
+    return `<div class="turn ${narrator ? 'narrator' : ''}">
+      <div class="turn-head"><span class="badge">第 ${turn.idx} 轮</span>
+        <span class="speaker">${narrator ? '旁白' : esc(turn.speaker)}${isYou ? '（你）' : ''}</span>
+        ${narrator ? '<span class="badge">旁白 / 时间</span>' : '<span class="badge muted">角色行动</span>'}
+        ${isYou ? '<span class="badge">附身</span>' : ''}
+        ${isSkip ? '<span class="badge warn">跳过 · 沉默</span>' : ''}
+        ${turn.verdict ? `<span class="badge warn">${VERDICT_LABELS[turn.verdict] || esc(turn.verdict)}</span>` : ''}</div>
+      ${turn.action && !narrator ? `<div class="fieldline"><b>${isSkip ? '本轮' : '动作'}</b>${esc(turn.action)}</div>` : ''}
+      ${turn.line ? `<div class="fieldline"><b>台词</b>${esc(turn.line)}</div>` : ''}
+      ${turn.thought ? `<div class="fieldline"><b>${stageIsCharacter ? '内心（仅你可见）' : '内心（上帝视角）'}</b>${esc(turn.thought)}</div>` : ''}
+      ${turn.narration ? `<div class="fieldline"><b>旁白</b>${esc(turn.narration)}</div>` : ''}
+    </div>`;
+  }).join('') : '<div class="empty">这条舞台还没有轮次。</div>';
+}
+
+function stageSelectedBeat() {
+  const beatId = Number($('#stage-beat').value || (state.stage && state.stage.beat_id) || 0);
+  return state.beats.find((b) => Number(b.id) === beatId) || null;
+}
+
+function renderStagePossess() {
+  const field = $('#stage-possess-field');
+  const select = $('#stage-possess');
+  if (!field || !select) return;
+  const mode = $('#stage-mode').value;
+  field.style.display = mode === 'character' ? '' : 'none';
+  if (mode !== 'character') return;
+  const beat = stageSelectedBeat();
+  const present = beat && Array.isArray(beat.present)
+    ? beat.present.map((item) => item && item.name).filter(Boolean)
+    : [];
+  const chars = state.characters.filter((c) => !present.length || present.includes(c.name));
+  const previous = select.value
+    || (state.stage && state.stage.possess_character_id ? String(state.stage.possess_character_id) : '');
+  select.innerHTML = chars.length
+    ? chars.map((c) => `<option value="${c.id}">${esc(c.name)}${c.role ? ' · ' + esc(c.role) : ''}</option>`).join('')
+    : '<option value="">先选有在场角色的场景</option>';
+  if (previous && chars.some((c) => String(c.id) === previous)) select.value = previous;
+}
+
+async function loadStage(id) {
+  const data = await api('/api/stage/' + id);
+  state.stage = data;
+  state.stageTakeId = Number(id);
+  if ($('#stage-mode')) $('#stage-mode').value = data.mode === 'character' ? 'character' : 'god';
+  renderStage();
+}
+
+async function loadStageList() {
+  const list = $('#stage-list');
+  if (!list) return;
+  if (!state.projectId) { list.innerHTML = '<div class="empty">先选择项目。</div>'; return; }
+  const data = await api('/api/project/' + state.projectId + '/stages');
+  const stages = data.stages || [];
+  list.innerHTML = stages.length ? stages.map((s) => `
+    <div class="item selectable ${s.take_id === state.stageTakeId ? 'active' : ''}" data-stage="${s.take_id}">
+      <div class="item-head"><span class="item-title">舞台 #${s.take_id} · 场景 ${s.beat_seq} · ${s.mode === 'character' ? '角色视角' + (s.possess_name ? '·' + esc(s.possess_name) : '') : '上帝视角'}</span>
+        <span class="badge muted">${STATUS_LABELS[s.status] || esc(s.status)}</span></div>
+      <div class="meta">${s.turns_run} 轮 · 判定：${VERDICT_LABELS[s.judge_status] || esc(s.judge_status || '—')}${s.waiting_for_user ? ' · 轮到你' : ''} · ${esc(s.created_at || '')}</div>
+    </div>`).join('') : '<div class="empty">这个项目还没有舞台。</div>';
+  $$('#stage-list [data-stage]').forEach((el) => {
+    el.addEventListener('click', () => loadStage(Number(el.dataset.stage)).catch(() => {}));
+  });
+}
+
+async function stageStart() {
+  if (!state.projectId) { showError('先选择项目'); return; }
+  const beatId = Number($('#stage-beat').value);
+  if (!beatId) { showError('先选择场景'); return; }
+  const turns = Number($('#stage-turns').value || 10);
+  const mode = $('#stage-mode').value;
+  const body = { beat_id: beatId, max_turns: turns, mode };
+  if (mode === 'character') {
+    const possessId = Number($('#stage-possess').value);
+    if (!possessId) { showError('先选择要附身的角色'); return; }
+    body.possess_character_id = possessId;
+  }
+  await withBusy($('#stage-start'), async () => {
+    const summary = await api('/api/stage/start', { method: 'POST', body });
+    await loadStage(summary.take_id);
+    await loadStageList();
+  });
+}
+
+async function stageContinue() {
+  if (!state.stage) { showError('先开演'); return; }
+  const turns = Number($('#stage-turns').value || 10);
+  await withBusy($('#stage-continue'), async () => {
+    await api('/api/stage/' + state.stage.take.id + '/continue', {
+      method: 'POST', body: { max_turns: turns },
+    });
+    await loadStage(state.stage.take.id);
+    await loadStageList();
+  });
+}
+
+async function stageNext() {
+  if (!state.stage) { showError('先开演'); return; }
+  if (state.stage.status !== 'completed') { showError('先结束当前场，再开下一场'); return; }
+  const turns = Number($('#stage-turns').value || 10);
+  await withBusy($('#stage-next'), async () => {
+    const summary = await api('/api/stage/' + state.stage.take.id + '/next', {
+      method: 'POST', body: { max_turns: turns },
+    });
+    await loadStage(summary.take_id);
+    await loadStageList();
+  });
+}
+
+async function stageInject() {
+  if (!state.stage) { showError('先开演'); return; }
+  const text = $('#stage-narrator').value.trim();
+  if (!text) { showError('旁白不能为空'); return; }
+  await withBusy($('#stage-inject'), async () => {
+    await api('/api/stage/' + state.stage.take.id + '/inject', {
+      method: 'POST', body: { text },
+    });
+    $('#stage-narrator').value = '';
+    await loadStage(state.stage.take.id);
+  });
+}
+
+async function stageAct() {
+  if (!state.stage) { showError('先开演'); return; }
+  if (state.stage.mode !== 'character') { showError('只有角色视角需要你演这一轮'); return; }
+  const body = {
+    action: $('#stage-act-action').value.trim(),
+    line: $('#stage-act-line').value.trim(),
+    thought: $('#stage-act-thought').value.trim(),
+    narration: $('#stage-act-narration').value.trim(),
+    subtext: $('#stage-act-subtext').value.trim(),
+  };
+  if (!body.action && !body.line && !body.thought && !body.narration) {
+    showError('至少填一项：动作 / 台词 / 内心 / 旁白');
+    return;
+  }
+  await withBusy($('#stage-act-submit'), async () => {
+    await api('/api/stage/' + state.stage.take.id + '/act', { method: 'POST', body });
+    ['#stage-act-action', '#stage-act-line', '#stage-act-thought', '#stage-act-narration', '#stage-act-subtext']
+      .forEach((sel) => { $(sel).value = ''; });
+    await loadStage(state.stage.take.id);
+    await loadStageList();
+  });
+}
+
+async function stageSkip() {
+  if (!state.stage) { showError('先开演'); return; }
+  if (state.stage.mode !== 'character') { showError('只有角色视角可以跳过这一轮'); return; }
+  await withBusy($('#stage-act-skip'), async () => {
+    await api('/api/stage/' + state.stage.take.id + '/skip', { method: 'POST' });
+    ['#stage-act-action', '#stage-act-line', '#stage-act-thought', '#stage-act-narration', '#stage-act-subtext']
+      .forEach((sel) => { $(sel).value = ''; });
+    await loadStage(state.stage.take.id);
+    await loadStageList();
+  });
+}
+
+async function stageStop() {
+  if (!state.stage) { showError('先开演'); return; }
+  await withBusy($('#stage-stop'), async () => {
+    await api('/api/stage/' + state.stage.take.id + '/stop', { method: 'POST' });
+    await loadStage(state.stage.take.id);
+    await loadStageList();
+  });
+}
+
+// ------------------------------------------------------------ takes
+function renderTake() {
+  const list = $('#take-list');
+  if (!list) return;
+  if (!state.take) { list.innerHTML = '<div class="empty">还没有加载试演。</div>'; return; }
+  const take = state.take.take;
+  list.innerHTML = `<div class="item"><div class="item-head">
+      <span class="item-title">试演 #${take.id} · 场景 #${take.beat_id} · ${STATUS_LABELS[take.status] || take.status}</span>
+      <span class="badge muted">模型 ${esc(take.model || '—')}</span></div>
+      <div class="meta">试演序号 ${take.take_index} · 判定：${VERDICT_LABELS[(state.take.judge && state.take.judge.status)] || esc((state.take.judge && state.take.judge.status) || '—')}</div>
+    </div>`;
+  const turns = state.take.turns || [];
+  const body = turns.length ? turns.map((turn) => {
+    const lines = (turn.lines || []).map((line) => `
+      <div class="fieldline" style="display:flex;gap:8px;align-items:flex-start">
+        <input type="checkbox" data-line="${line.id}" ${line.used ? 'checked' : ''} title="是否采用">
+        <span><b>${TYPE_LABELS[line.type] || esc(line.type)}</b> ${esc(line.who || '—')}：${esc(line.text)}${line.subtext ? '（潜台词：' + esc(line.subtext) + '）' : ''}</span>
+      </div>`).join('');
+    return `<div class="turn">
+      <div class="turn-head"><span class="badge">第 ${turn.idx} 轮</span><span class="speaker">${esc(turn.speaker || '—')}</span>
+        ${turn.verdict ? `<span class="badge warn">${VERDICT_LABELS[turn.verdict] || esc(turn.verdict)}</span>` : ''}</div>
+      ${turn.action ? `<div class="fieldline"><b>动作</b>${esc(turn.action)}</div>` : ''}
+      ${turn.line ? `<div class="fieldline"><b>台词</b>${esc(turn.line)}</div>` : ''}
+      ${turn.thought ? `<div class="fieldline"><b>内心</b>${esc(turn.thought)}</div>` : ''}
+      ${turn.narration ? `<div class="fieldline"><b>旁白</b>${esc(turn.narration)}</div>` : ''}
+      ${lines}
+    </div>`;
+  }).join('') : '<div class="empty">这条试演没有轮次。</div>';
+  const judge = state.take.judge && Object.keys(state.take.judge).length
+    ? `<div class="section-title">判定结果（原始 JSON）</div><pre>${esc(JSON.stringify(state.take.judge, null, 2))}</pre>` : '';
+  $('#take-detail').innerHTML = body + judge;
+  $$('#take-detail input[data-line]').forEach((box) => {
+    box.addEventListener('change', () => toggleLine(Number(box.dataset.line), box.checked).catch(() => {}));
+  });
+}
+
+async function loadTake(id) {
+  const data = await api('/api/take/' + id);
+  state.takeId = Number(id);
+  state.take = data;
+  renderTake();
+  tab('takes');
+}
+
+async function loadProjectTakes() {
+  if (!state.projectId) { showError('先选择项目'); return; }
+  await withBusy($('#takes-list-btn'), async () => {
+    const data = await api('/api/project/' + state.projectId + '/takes');
+    const takes = data.takes || [];
+    $('#take-list').innerHTML = takes.length ? takes.map((t) => `
+      <div class="item selectable" data-take="${t.id}">
+        <div class="item-head"><span class="item-title">#${t.id} · 场景 ${t.beat_seq} · ${STATUS_LABELS[t.status] || t.status}</span>
+        <span class="badge muted">试演 ${t.take_index}</span></div>
+        <div class="meta">判定：${VERDICT_LABELS[(t.judge && t.judge.status)] || esc((t.judge && t.judge.status) || '—')} · ${esc(t.created_at || '')}</div>
+      </div>`).join('') : '<div class="empty">这个项目还没有试演。</div>';
+    $$('#take-list [data-take]').forEach((el) => {
+      el.addEventListener('click', () => loadTake(Number(el.dataset.take)).catch(() => {}));
+    });
+  });
+}
+
+// ------------------------------------------------------------ lines / export
+async function loadLines() {
+  if (!state.projectId) { renderLines(); return; }
+  const data = await api('/api/project/' + state.projectId + '/lines');
+  state.lines = data.lines || [];
+  renderLines();
+}
+
+function renderLines() {
+  const filter = $('#line-filter').value;
+  const rows = state.lines.filter((l) => !filter || l.type === filter);
+  $('#lines-body').innerHTML = rows.length ? rows.map((l) => `
+    <tr>
+      <td class="line-used"><input type="checkbox" data-line="${l.id}" ${l.used ? 'checked' : ''}></td>
+      <td>${TYPE_LABELS[l.type] || esc(l.type)}</td>
+      <td>${esc(l.who || '—')}</td>
+      <td>${esc(l.text)}${l.subtext ? '<div class="meta">潜台词：' + esc(l.subtext) + '</div>' : ''}</td>
+      <td class="meta">场景 ${l.beat_seq} · 试演 ${l.take_index} · 第 ${l.turn_idx} 轮</td>
+    </tr>`).join('') : '<tr><td colspan="5" class="empty">没有匹配的细节行。</td></tr>';
+  $$('#lines-body input[data-line]').forEach((box) => {
+    box.addEventListener('change', () => toggleLine(Number(box.dataset.line), box.checked).catch(() => {}));
+  });
+}
+
+async function toggleLine(id, used) {
+  await withBusy(null, async () => {
+    const data = await api('/api/lines/toggle', { method: 'POST', body: { line_id: id, used }});
+    const update = (arr) => { for (const item of arr) if (item.id === id) item.used = data.line.used; };
+    update(state.lines);
+    if (state.take) {
+      // 试演详情里的勾选框读的是 turns[].lines，不是顶层 lines；
+      // 不同步这份副本，重渲染就会把刚勾上的框又画回未勾。
+      update(state.take.lines || []);
+      for (const turn of state.take.turns || []) update(turn.lines || []);
+    }
+    renderLines();
+    renderTake();
+  });
+}
+
+async function downloadExport(format, onlyUsed) {
+  if (!state.projectId) { showError('先选择项目'); return; }
+  const params = new URLSearchParams({ format, only_used: onlyUsed ? '1' : '0' });
+  const response = await fetch('/api/export/' + state.projectId + '?' + params.toString());
+  if (!response.ok) {
+    let message = 'HTTP ' + response.status;
+    try { const data = await response.json(); message = data.error || message; } catch (_) {}
+    showError(message); return;
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'detail-pack.' + format;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// ------------------------------------------------------------ settings
+async function loadSettings() {
+  const data = await api('/api/settings');
+  state.settings = data;
+  state.providers = data.providers || [];
+  $('#settings-provider').innerHTML = state.providers.map((p) =>
+    `<option value="${esc(p.id)}" ${p.id === data.provider_id ? 'selected' : ''}>${esc(p.label)}</option>`
+  ).join('');
+  $('#settings-base-url').value = data.base_url || '';
+  $('#settings-api-key').value = '';
+  const mapping = data.model_mapping || {};
+  $('#model-voice').value = mapping.voice || '';
+  $('#model-parse').value = mapping.parse || '';
+  $('#model-turn').value = mapping.turn || '';
+  $('#model-judge').value = mapping.judge || '';
+  $('#settings-theme').value = data.theme || 'system';
+  $('#settings-language').value = data.language || 'zh-CN';
+  $('#settings-key-status').textContent = data.has_key
+    ? 'key 已保存（不回显）· 当前 provider：' + data.provider_id
+    : '当前 provider 还没有保存 key' + (data.provider_id === 'ollama' ? '（Ollama 可不需要）' : '');
+  $('#settings-key-storage').textContent = data.key_storage || '—';
+  if (state.settings.db) $('#settings-db').textContent = state.settings.db;
+}
+
+function applyProviderPreset() {
+  const id = $('#settings-provider').value;
+  const preset = state.providers.find((p) => p.id === id);
+  if (!preset) return;
+  $('#settings-base-url').value = preset.base_url || '';
+  const models = preset.default_models || {};
+  $('#model-voice').value = models.voice || '';
+  $('#model-parse').value = models.parse || '';
+  $('#model-turn').value = models.turn || '';
+  $('#model-judge').value = models.judge || '';
+}
+
+function settingsBody(includeKey) {
+  const body = {
+    provider_id: $('#settings-provider').value,
+    base_url: $('#settings-base-url').value.trim(),
+    model_mapping: {
+      voice: $('#model-voice').value.trim(),
+      parse: $('#model-parse').value.trim(),
+      turn: $('#model-turn').value.trim(),
+      judge: $('#model-judge').value.trim(),
+    },
+    theme: $('#settings-theme').value,
+    language: $('#settings-language').value.trim() || 'zh-CN',
+  };
+  if (includeKey) {
+    const key = $('#settings-api-key').value.trim();
+    if (key) body.api_key = key;
+  }
+  return body;
+}
+
+async function saveSettings(event) {
+  await withBusy(event ? event.currentTarget : $('#settings-save'), async () => {
+    const data = await api('/api/settings', { method: 'POST', body: settingsBody(true) });
+    state.settings = data;
+    $('#settings-api-key').value = '';
+    await loadSettings();
+  });
+}
+
+async function testProvider() {
+  await withBusy($('#provider-test'), async () => {
+    const body = {
+      provider_id: $('#settings-provider').value,
+      base_url: $('#settings-base-url').value.trim(),
+      model: $('#model-turn').value.trim(),
+    };
+    const key = $('#settings-api-key').value.trim();
+    if (key) body.api_key = key;
+    const data = await api('/api/provider/test', { method: 'POST', body });
+    $('#provider-test-result').textContent = data.ok
+      ? `连接成功 · ${data.model} · ${data.latency_ms} ms`
+      : `失败：${(data.error && data.error.message) || '未知错误'} · 下一步：${(data.error && data.error.action) || ''}`;
+  });
+}
+
+// ------------------------------------------------------------ bind
+document.addEventListener('DOMContentLoaded', () => {
+  $$('#tabs button').forEach((b) => b.addEventListener('click', () => tab(b.dataset.tab)));
+  $('#projects-refresh').addEventListener('click', () => withBusy($('#projects-refresh'), loadProjects));
+  $('#create-project-form').addEventListener('submit', createProject);
+  $('#create-character-form').addEventListener('submit', createCharacter);
+  $('#voice-refresh').addEventListener('click', () => withBusy($('#voice-refresh'), loadVoiceProfile));
+  $('#voice-extract').addEventListener('click', extractVoice);
+  $('#voice-calibrate').addEventListener('click', calibrateVoice);
+  $('#voice-apply').addEventListener('click', applyVoice);
+  $('#parse-btn').addEventListener('click', parseBeats);
+  $('#play-btn').addEventListener('click', playBeat);
+  $('#stage-project').addEventListener('change', () => {
+    const id = Number($('#stage-project').value);
+    if (id) selectProject(id).catch(() => {});
+  });
+  $('#stage-mode').addEventListener('change', renderStage);
+  $('#stage-beat').addEventListener('change', renderStage);
+  $('#stage-start').addEventListener('click', stageStart);
+  $('#stage-continue').addEventListener('click', stageContinue);
+  $('#stage-next').addEventListener('click', stageNext);
+  $('#stage-inject').addEventListener('click', stageInject);
+  $('#stage-act-submit').addEventListener('click', stageAct);
+  $('#stage-act-skip').addEventListener('click', stageSkip);
+  $('#stage-stop').addEventListener('click', stageStop);
+  $('#beats-refresh').addEventListener('click', () => withBusy($('#beats-refresh'), () => selectProject(state.projectId)));
+  $('#takes-list-btn').addEventListener('click', loadProjectTakes);
+  $('#take-load-btn').addEventListener('click', () => {
+    const id = Number($('#take-id-input').value);
+    if (id) loadTake(id).catch(() => {});
+  });
+  $('#lines-refresh').addEventListener('click', () => withBusy($('#lines-refresh'), loadLines));
+  $('#line-filter').addEventListener('change', renderLines);
+  $('#export-md').addEventListener('click', () => downloadExport('md', true));
+  $('#export-json').addEventListener('click', () => downloadExport('json', true));
+  $('#export-md-all').addEventListener('click', () => downloadExport('md', false));
+  $('#settings-provider').addEventListener('change', applyProviderPreset);
+  $('#settings-save').addEventListener('click', saveSettings);
+  $('#settings-refresh').addEventListener('click', () => withBusy($('#settings-refresh'), loadSettings));
+  $('#provider-test').addEventListener('click', testProvider);
+  checkHealth();
+  loadProjects().catch(() => {});
+});
+</script>
+</body>
+</html>
